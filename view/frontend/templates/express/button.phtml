@@ -1,0 +1,36 @@
+<?php
+/**
+ * PAYONE Commerce Platform Magento 2 Connector
+ *
+ * Copyright (c) 2026 PAYONE GmbH
+ *
+ * This source file is subject to the MIT License that is bundled
+ * with this package in the file LICENSE.
+ *
+ * @category  Payone
+ * @package   Payone_CommercePlatform_Magento2_Plugin
+ * @author    FATCHIP GmbH <support@fatchip.de>
+ * @copyright 2026 PAYONE GmbH
+ * @license   https://opensource.org/licenses/MIT MIT License
+ * @link      https://www.payone.de
+ */
+
+/** @var \Payone\CommercePlatform\Block\Express\Button $block */
+/** @var \Magento\Framework\Escaper $escaper */
+?>
+<?php if ($block->isInMinicart()): ?>
+<div class="payone-cp-express payone-cp-express-minicart" data-bind="scope: 'minicart_content'">
+    <!-- ko if: getCartParam('summary_count') -->
+<?php else: ?>
+<div class="payone-cp-express payone-cp-express-cart">
+<?php endif; ?>
+    <a href="<?= $escaper->escapeUrl($block->getStartUrl()) ?>"
+       class="action payone-cp-express-button"
+       title="<?= $escaper->escapeHtmlAttr(__('Check out with PayPal Express')) ?>">
+        <span class="payone-cp-express-button-text"><?= $escaper->escapeHtml(__('Check out with')) ?></span>
+        <span class="payone-cp-express-button-brand"><span class="pay">Pay</span><span class="pal">Pal</span></span>
+    </a>
+<?php if ($block->isInMinicart()): ?>
+    <!-- /ko -->
+<?php endif; ?>
+</div>

@@ -1,0 +1,32 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * PAYONE Commerce Platform Magento 2 Connector
+ *
+ * Copyright (c) 2026 PAYONE GmbH
+ *
+ * This source file is subject to the MIT License that is bundled
+ * with this package in the file LICENSE.
+ *
+ * @category  Payone
+ * @package   Payone_CommercePlatform_Magento2_Plugin
+ * @author    FATCHIP GmbH <support@fatchip.de>
+ * @copyright 2026 PAYONE GmbH
+ * @license   https://opensource.org/licenses/MIT MIT License
+ * @link      https://www.payone.de
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" layout="1column" xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <body>
+        <referenceBlock name="page.main.title">
+            <action method="setPageTitle">
+                <argument translate="true" name="title" xsi:type="string">Review Order</argument>
+            </action>
+        </referenceBlock>
+        <referenceContainer name="content">
+            <block class="Payone\CommercePlatform\Block\Express\Review" name="payone_cp.express.review" cacheable="false">
+                <block class="Magento\CheckoutAgreements\Block\Agreements" name="payone_cp.express.review.agreements" as="agreements" template="Magento_CheckoutAgreements::additional_agreements.phtml"/>
+            </block>
+        </referenceContainer>
+    </body>
+</page>

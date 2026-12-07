@@ -21,6 +21,7 @@ declare(strict_types=1);
 
 namespace Payone\CommercePlatform\Gateway;
 
+use Magento\Quote\Model\Quote;
 use Magento\Sales\Model\Order;
 use Magento\Sales\Model\Order\Invoice;
 use Payone\CommercePlatform\Gateway\Config\GeneralConfig;
@@ -36,6 +37,7 @@ class MerchantReference
     public const PREFIX_CAPTURE = 'cp';
     public const PREFIX_REFUND = 'rf';
     public const PREFIX_MANDATE = 'md'; // SEPA mandate reference
+    public const PREFIX_PAYMENT_INTENT = 'pi'; // PayPal Express
 
     /**
      * Key in additional_information of the payment: reference prefix the references of the order are built with
@@ -60,6 +62,28 @@ class MerchantReference
     public function get(Order $order, string $typePrefix): string
     {
         return $typePrefix.$this->getRefPrefix($order).$order->getIncrementId();
+    }
+
+    /**
+     * Returns the merchant reference of a quote for the given request type - with the reserved order id, which
+     * becomes the increment id of the order
+     *
+     * The reference prefix is stored on the quote payment like on the order payment (getRefPrefix()), it is copied to
+     * the order payment when the order is placed.
+     *
+     * @param Quote $quote
+     * @param string $typePrefix one of the PREFIX_* constants
+     * @return string
+     */
+    public function getForQuote(Quote $quote, string $typePrefix): string
+    {
+        $payment = $quote->getPayment();
+        $refPrefix = $payment->getAdditionalInformation(self::REF_PREFIX_KEY);
+        if ($refPrefix === null) {
+            $refPrefix = $this->generalConfig->getRefPrefix($quote->getStoreId());
+            $payment->setAdditionalInformation(self::REF_PREFIX_KEY, $refPrefix);
+        }
+        return $typePrefix.$refPrefix.$quote->getReservedOrderId();
     }
 
     /**

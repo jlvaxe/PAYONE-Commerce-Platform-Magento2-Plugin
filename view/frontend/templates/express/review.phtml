@@ -1,0 +1,172 @@
+<?php
+/**
+ * PAYONE Commerce Platform Magento 2 Connector
+ *
+ * Copyright (c) 2026 PAYONE GmbH
+ *
+ * This source file is subject to the MIT License that is bundled
+ * with this package in the file LICENSE.
+ *
+ * @category  Payone
+ * @package   Payone_CommercePlatform_Magento2_Plugin
+ * @author    FATCHIP GmbH <support@fatchip.de>
+ * @copyright 2026 PAYONE GmbH
+ * @license   https://opensource.org/licenses/MIT MIT License
+ * @link      https://www.payone.de
+ */
+
+/** @var \Payone\CommercePlatform\Block\Express\Review $block */
+/** @var \Magento\Framework\Escaper $escaper */
+/** @var \Magento\Framework\View\Helper\SecureHtmlRenderer $secureRenderer */
+
+$quote = $block->getQuote();
+$isVirtual = (bool)$quote->isVirtual();
+$shippingMethod = $block->getShippingMethod();
+$rateGroups = $isVirtual ? [] : $block->getShippingRateGroups();
+?>
+<div class="payone-cp-express-review">
+    <div class="block block-order-details-view">
+        <div class="block-title">
+            <strong><?= $escaper->escapeHtml(__('Payment and Addresses')) ?></strong>
+        </div>
+        <div class="block-content">
+            <div class="box box-order-billing-method">
+                <strong class="box-title"><span><?= $escaper->escapeHtml(__('Payment Method')) ?></span></strong>
+                <div class="box-content">
+                    <?= $escaper->escapeHtml($quote->getPayment()->getMethodInstance()->getTitle()) ?><br>
+                    <?= $escaper->escapeHtml($block->getEmail()) ?>
+                </div>
+            </div>
+            <div class="box box-order-billing-address">
+                <strong class="box-title"><span><?= $escaper->escapeHtml(__('Billing Address')) ?></span></strong>
+                <address class="box-content">
+                    <?php foreach ($block->getAddressLines($quote->getBillingAddress()) as $line): ?>
+                        <?= $escaper->escapeHtml($line) ?><br>
+                    <?php endforeach; ?>
+                </address>
+            </div>
+            <?php if (!$isVirtual): ?>
+                <div class="box box-order-shipping-address">
+                    <strong class="box-title"><span><?= $escaper->escapeHtml(__('Shipping Address')) ?></span></strong>
+                    <address class="box-content">
+                        <?php foreach ($block->getAddressLines($quote->getShippingAddress()) as $line): ?>
+                            <?= $escaper->escapeHtml($line) ?><br>
+                        <?php endforeach; ?>
+                    </address>
+                </div>
+            <?php endif; ?>
+        </div>
+    </div>
+
+    <?php if (!$isVirtual): ?>
+        <div class="block block-shipping-method">
+            <div class="block-title">
+                <strong><?= $escaper->escapeHtml(__('Shipping Method')) ?></strong>
+            </div>
+            <div class="block-content">
+                <?php if (empty($rateGroups)): ?>
+                    <div class="message warning">
+                        <span><?= $escaper->escapeHtml(__('Sorry, no quotes are available for this order right now.')) ?></span>
+                    </div>
+                <?php else: ?>
+                    <form method="post" id="payone-cp-express-shipping-method"
+                          action="<?= $escaper->escapeUrl($block->getShippingMethodUrl()) ?>">
+                        <?= $block->getBlockHtml('formkey') ?>
+                        <?php foreach ($rateGroups as $carrierTitle => $rates): ?>
+                            <fieldset class="fieldset">
+                                <legend class="legend"><span><?= $escaper->escapeHtml($carrierTitle) ?></span></legend>
+                                <?php foreach ($rates as $rate): ?>
+                                    <?php $rateId = 'payone-cp-express-rate-' . $rate->getCode(); ?>
+                                    <div class="field choice">
+                                        <input type="radio" name="shipping_method" class="radio"
+                                               id="<?= $escaper->escapeHtmlAttr($rateId) ?>"
+                                               value="<?= $escaper->escapeHtmlAttr($rate->getCode()) ?>"
+                                               <?= $rate->getCode() === $shippingMethod ? 'checked="checked"' : '' ?>>
+                                        <label class="label" for="<?= $escaper->escapeHtmlAttr($rateId) ?>">
+                                            <span><?= $escaper->escapeHtml($block->getShippingRateLabel($rate)) ?></span>
+                                        </label>
+                                    </div>
+                                <?php endforeach; ?>
+                            </fieldset>
+                        <?php endforeach; ?>
+                        <noscript>
+                            <button type="submit" class="action secondary">
+                                <span><?= $escaper->escapeHtml(__('Update Shipping Method')) ?></span>
+                            </button>
+                        </noscript>
+                    </form>
+                    <?= /* @noEscape */ $secureRenderer->renderEventListenerAsTag(
+                        'onchange',
+                        'if (this.name === "shipping_method" && this.form) { this.form.submit(); }',
+                        '#payone-cp-express-shipping-method'
+                    ) ?>
+                <?php endif; ?>
+            </div>
+        </div>
+    <?php endif; ?>
+
+    <div class="block block-order-items">
+        <div class="block-title">
+            <strong><?= $escaper->escapeHtml(__('Items in Your Order')) ?></strong>
+        </div>
+        <div class="table-wrapper order-items">
+            <table class="data table table-order-items">
+                <thead>
+                    <tr>
+                        <th class="col name" scope="col"><?= $escaper->escapeHtml(__('Product Name')) ?></th>
+                        <th class="col qty" scope="col"><?= $escaper->escapeHtml(__('Qty')) ?></th>
+                        <th class="col subtotal" scope="col"><?= $escaper->escapeHtml(__('Subtotal')) ?></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php foreach ($block->getItems() as $item): ?>
+                        <tr>
+                            <td class="col name"><?= $escaper->escapeHtml($item->getName()) ?></td>
+                            <td class="col qty"><?= (float)$item->getQty() ?></td>
+                            <td class="col subtotal"><?= $escaper->escapeHtml($block->getItemRowTotal($item)) ?></td>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+                <tfoot>
+                    <?php foreach ($block->getTotals() as $total): ?>
+                        <tr class="<?= $escaper->escapeHtmlAttr($total['code']) ?>">
+                            <th colspan="2" class="mark" scope="row">
+                                <?php if ($total['code'] === 'grand_total'): ?>
+                                    <strong><?= $escaper->escapeHtml($total['title']) ?></strong>
+                                <?php else: ?>
+                                    <?= $escaper->escapeHtml($total['title']) ?>
+                                <?php endif; ?>
+                            </th>
+                            <td class="amount">
+                                <?php if ($total['code'] === 'grand_total'): ?>
+                                    <strong><?= $escaper->escapeHtml($total['value']) ?></strong>
+                                <?php else: ?>
+                                    <?= $escaper->escapeHtml($total['value']) ?>
+                                <?php endif; ?>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+
+    <form method="post" id="payone-cp-express-place-order" class="form payone-cp-express-place-order"
+          action="<?= $escaper->escapeUrl($block->getPlaceOrderUrl()) ?>">
+        <?= $block->getBlockHtml('formkey') ?>
+        <?= $block->getChildHtml('agreements') ?>
+        <div class="actions-toolbar">
+            <div class="primary">
+                <button type="submit" class="action primary checkout"
+                        <?= !$isVirtual && $shippingMethod === '' ? 'disabled="disabled"' : '' ?>>
+                    <span><?= $escaper->escapeHtml(__('Place Order')) ?></span>
+                </button>
+            </div>
+            <div class="secondary">
+                <a class="action back" href="<?= $escaper->escapeUrl($block->getCartUrl()) ?>">
+                    <span><?= $escaper->escapeHtml(__('Back to Cart')) ?></span>
+                </a>
+            </div>
+        </div>
+    </form>
+</div>

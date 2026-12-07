@@ -21,6 +21,8 @@ declare(strict_types=1);
 
 namespace Payone\CommercePlatform\Gateway\Request;
 
+use Magento\Quote\Model\Quote;
+use Magento\Quote\Model\Quote\Item\AbstractItem;
 use Magento\Sales\Model\Order;
 use Magento\Sales\Model\Order\Creditmemo;
 use Magento\Sales\Model\Order\Invoice;
@@ -80,6 +82,68 @@ class LineItemsBuilder
         }
 
         return $lineItems;
+    }
+
+    /**
+     * Returns all line items of the given quote (PayPal Express payment intent, before the order exists)
+     *
+     * Same items as for the order: visible items (no children of configurable or bundle products), shipping and
+     * discount of the shipping address (billing address for virtual quotes) if their amount is not 0.
+     *
+     * @param Quote $quote
+     * @return array
+     */
+    public function buildForQuote(Quote $quote): array
+    {
+        $lineItems = [];
+        foreach ($quote->getAllVisibleItems() as $item) {
+            $lineItems[] = $this->getQuoteItemLineItem($item);
+        }
+
+        $address = $quote->isVirtual() ? $quote->getBillingAddress() : $quote->getShippingAddress();
+        if ((float)$address->getShippingInclTax() != 0) {
+            $lineItems[] = $this->getLineItem(
+                (string)__('Shipping Costs'),
+                'shipping',
+                1,
+                (float)$address->getShippingInclTax(),
+                (float)$address->getShippingTaxAmount(),
+                self::TYPE_SHIPMENT
+            );
+        }
+        if ((float)$address->getDiscountAmount() != 0) {
+            $description = (string)__('Discount');
+            if ($quote->getCouponCode()) {
+                $description = __('Coupon').' - '.$quote->getCouponCode();
+            }
+            $lineItems[] = $this->getLineItem(
+                $description,
+                'discount',
+                1,
+                (float)$address->getDiscountAmount() * -1,
+                null,
+                self::TYPE_DISCOUNT
+            );
+        }
+        return $lineItems;
+    }
+
+    /**
+     * Builds the line item for a quote item
+     *
+     * @param AbstractItem $item
+     * @return array
+     */
+    private function getQuoteItemLineItem(AbstractItem $item): array
+    {
+        return $this->getLineItem(
+            (string)$item->getName(),
+            (string)$item->getSku(),
+            (int)$item->getQty(),
+            (float)$item->getPriceInclTax(),
+            (float)$item->getTaxAmount(),
+            self::TYPE_GOODS
+        );
     }
 
     /**

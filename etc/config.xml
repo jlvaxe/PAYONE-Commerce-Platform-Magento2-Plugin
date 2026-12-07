@@ -72,6 +72,8 @@
                 <payment_action>authorize</payment_action>
                 <model>Payone\CommercePlatform\Model\Method\PayPal</model>
                 <automatic_capture>0</automatic_capture>
+                <sdk_active>0</sdk_active>
+                <paylater_active>1</paylater_active>
                 <can_initialize>1</can_initialize>
                 <title>PAYONE PayPal</title>
                 <allowspecific>0</allowspecific>
@@ -92,6 +94,33 @@
                 <can_review_payment>0</can_review_payment>
                 <can_deny_payment>0</can_deny_payment>
             </payone_cp_paypal>
+            <payone_cp_paypalexpress>
+                <active>0</active>
+                <payment_action>authorize</payment_action>
+                <model>Payone\CommercePlatform\Model\Method\PayPalExpress</model>
+                <automatic_capture>0</automatic_capture>
+                <can_initialize>1</can_initialize>
+                <title>PAYONE PayPal Express</title>
+                <show_in_cart>1</show_in_cart>
+                <show_in_minicart>1</show_in_minicart>
+                <allowspecific>0</allowspecific>
+                <group>payone_cp</group>
+                <is_gateway>1</is_gateway>
+                <can_use_checkout>0</can_use_checkout>
+                <can_authorize>1</can_authorize>
+                <can_capture>1</can_capture>
+                <can_capture_partial>1</can_capture_partial>
+                <can_authorize_vault>0</can_authorize_vault>
+                <can_capture_vault>0</can_capture_vault>
+                <can_use_internal>0</can_use_internal>
+                <can_refund_partial_per_invoice>1</can_refund_partial_per_invoice>
+                <can_refund>1</can_refund>
+                <can_void>1</can_void>
+                <can_cancel>1</can_cancel>
+                <can_edit>0</can_edit>
+                <can_review_payment>0</can_review_payment>
+                <can_deny_payment>0</can_deny_payment>
+            </payone_cp_paypalexpress>
             <payone_cp_wero>
                 <active>0</active>
                 <payment_action>authorize</payment_action>

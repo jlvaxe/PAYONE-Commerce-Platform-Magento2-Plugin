@@ -1,0 +1,46 @@
+/**
+ * PAYONE Commerce Platform Magento 2 Connector - PayPal Express button
+ *
+ * Copyright (c) 2026 PAYONE GmbH
+ *
+ * @license   https://opensource.org/licenses/MIT MIT License
+ */
+.payone-cp-express {
+    margin: 10px 0;
+    text-align: center;
+}
+.payone-cp-express .payone-cp-express-button {
+    display: inline-block;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 400px;
+    padding: 10px 16px;
+    border-radius: 4px;
+    background: #ffc439;
+    color: #111;
+    font-size: 1.6rem;
+    line-height: 2.2rem;
+    text-decoration: none;
+}
+.payone-cp-express .payone-cp-express-button:hover,
+.payone-cp-express .payone-cp-express-button:focus {
+    background: #f2ba36;
+    color: #111;
+    text-decoration: none;
+}
+.payone-cp-express .payone-cp-express-button-brand {
+    font-weight: 700;
+    font-style: italic;
+}
+.payone-cp-express .payone-cp-express-button-brand .pay {
+    color: #003087;
+}
+.payone-cp-express .payone-cp-express-button-brand .pal {
+    color: #009cde;
+}
+.payone-cp-express-review .box {
+    margin-bottom: 20px;
+}
+.payone-cp-express-review .payone-cp-express-place-order .actions-toolbar {
+    margin-top: 20px;
+}

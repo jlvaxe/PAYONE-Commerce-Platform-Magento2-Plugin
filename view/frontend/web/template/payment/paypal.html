@@ -40,7 +40,10 @@
             <!-- ko template: getTemplate() --><!-- /ko -->
             <!--/ko-->
         </div>
-        <div class="actions-toolbar">
+        <!-- ko if: useSdk() -->
+        <div class="payone-cp-paypal-sdk-buttons" data-bind="attr: {id: getSdkContainerId()}, afterRender: renderSdkButtons"></div>
+        <!-- /ko -->
+        <div class="actions-toolbar" data-bind="visible: !useSdk()">
             <div class="primary">
                 <button class="action primary checkout"
                         type="submit"

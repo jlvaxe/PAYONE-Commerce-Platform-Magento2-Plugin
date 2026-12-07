@@ -20,6 +20,9 @@
     <policies>
         <policy id="script-src">
             <values>
+                <value id="payone_cp_paypal_script_www" type="host">www.paypal.com</value>
+                <value id="payone_cp_paypal_script_all" type="host">*.paypal.com</value>
+                <value id="payone_cp_paypal_script_objects" type="host">*.paypalobjects.com</value>
                 <value id="payone_cp_applepay_script" type="host">applepay.cdn-apple.com</value>
                 <value id="payone_cp_ccv2_script" type="host">*.tokenization.secure.payone.com</value>
                 <value id="payone_cp_googlepay_script" type="host">pay.google.com</value>
@@ -28,6 +31,7 @@
         </policy>
         <policy id="style-src">
             <values>
+                <value id="payone_cp_paypal_style_all" type="host">*.paypal.com</value>
                 <value id="payone_cp_applepay_css" type="host">applepay.cdn-apple.com</value>
                 <value id="payone_cp_payla_css" type="host">d.payla.io</value>
                 <value id="payone_cp_payla_css2" type="host">dr.payla.io</value>
@@ -35,6 +39,8 @@
         </policy>
         <policy id="frame-src">
             <values>
+                <value id="payone_cp_paypal_frame_www" type="host">www.paypal.com</value>
+                <value id="payone_cp_paypal_frame_all" type="host">*.paypal.com</value>
                 <value id="payone_cp_applepay_frame" type="host">applepay.cdn-apple.com</value>
                 <value id="payone_cp_ccv2_script" type="host">*.tokenization.secure.payone.com</value>
                 <value id="payone_cp_googlepay_frame" type="host">pay.google.com</value>
@@ -42,6 +48,8 @@
         </policy>
         <policy id="connect-src">
             <values>
+                <value id="payone_cp_paypal_connect_all" type="host">*.paypal.com</value>
+                <value id="payone_cp_paypal_connect_objects" type="host">*.paypalobjects.com</value>
                 <value id="payone_cp_applepay_connect" type="host">*.apple.com</value>
                 <value id="payone_cp_ccv2_connect" type="host">*.tokenization.secure.payone.com</value>
                 <value id="payone_cp_googlepay_connect" type="host">pay.google.com</value>
@@ -51,6 +59,8 @@
         </policy>
         <policy id="img-src">
             <values>
+                <value id="payone_cp_paypal_img_all" type="host">*.paypal.com</value>
+                <value id="payone_cp_paypal_img_objects" type="host">*.paypalobjects.com</value>
                 <value id="payone_cp_applepay_img" type="host">applepay.cdn-apple.com</value>
                 <value id="payone_cp_googlepay_img" type="host">www.gstatic.com</value>
             </values>

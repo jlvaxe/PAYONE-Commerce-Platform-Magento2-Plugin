@@ -23,7 +23,9 @@ namespace Payone\CommercePlatform\Gateway;
 
 use Magento\Payment\Gateway\Data\PaymentDataObjectInterface;
 use Magento\Payment\Gateway\Helper\SubjectReader as CoreSubjectReader;
+use Magento\Quote\Model\Quote;
 use Magento\Sales\Model\Order;
+use Payone\CommercePlatform\Model\Method\PayPalExpress;
 
 /**
  * Reads values from the command subject and from API responses
@@ -78,6 +80,36 @@ class SubjectReader
             throw new \InvalidArgumentException('Order should be provided');
         }
         return $subject['order'];
+    }
+
+    /**
+     * Returns the quote of a subject without payment context (PayPal Express payment intent)
+     *
+     * @param array $subject
+     * @return Quote
+     */
+    public function readQuote(array $subject): Quote
+    {
+        if (!isset($subject['quote']) || !$subject['quote'] instanceof Quote) {
+            throw new \InvalidArgumentException('Quote should be provided');
+        }
+        return $subject['quote'];
+    }
+
+    /**
+     * Returns the URL encoded payment intent id of the quote of the subject (PayPal Express)
+     *
+     * @param array $subject
+     * @return string
+     */
+    public function readPaymentIntentId(array $subject): string
+    {
+        $paymentIntentId = (string)$this->readQuote($subject)->getPayment()
+            ->getAdditionalInformation(PayPalExpress::KEY_PAYMENT_INTENT_ID);
+        if ($paymentIntentId === '') {
+            throw new \LogicException('The quote has no payment intent');
+        }
+        return rawurlencode($paymentIntentId);
     }
 
     /**

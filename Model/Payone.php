@@ -34,6 +34,7 @@ abstract class Payone
     public const METHOD_CREDITCARD = 'payone_cp_creditcard';
     public const METHOD_DIRECT_DEBIT = 'payone_cp_directdebit';
     public const METHOD_PAYPAL = 'payone_cp_paypal';
+    public const METHOD_PAYPAL_EXPRESS = 'payone_cp_paypalexpress';
     public const METHOD_GOOGLEPAY = 'payone_cp_googlepay';
     public const METHOD_APPLEPAY = 'payone_cp_applepay';
     public const METHOD_SECURED_INVOICE = 'payone_cp_securedinvoice';
@@ -46,6 +47,7 @@ abstract class Payone
         self::METHOD_CREDITCARD,
         self::METHOD_DIRECT_DEBIT,
         self::METHOD_PAYPAL,
+        self::METHOD_PAYPAL_EXPRESS,
         self::METHOD_GOOGLEPAY,
         self::METHOD_APPLEPAY,
         self::METHOD_SECURED_INVOICE,

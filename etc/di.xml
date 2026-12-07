@@ -112,6 +112,29 @@
         </arguments>
     </virtualType>
 
+    <!-- PayPal Express: started with the buttons in cart and minicart, see Model\Express\Checkout -->
+    <type name="Payone\CommercePlatform\Model\Method\PayPalExpress">
+        <arguments>
+            <argument name="valueHandlerPool" xsi:type="object">PayoneCPPayPalExpressValueHandlerPool</argument>
+        </arguments>
+    </type>
+    <virtualType name="PayoneCPPayPalExpressValueHandlerPool" type="Magento\Payment\Gateway\Config\ValueHandlerPool">
+        <arguments>
+            <argument name="handlers" xsi:type="array">
+                <item name="default" xsi:type="string">PayoneCPPayPalExpressValueHandler</item>
+            </argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="PayoneCPPayPalExpressValueHandler" type="Magento\Payment\Gateway\Config\ConfigValueHandler">
+        <arguments>
+            <argument name="configInterface" xsi:type="object">PayoneCPPayPalExpressConfig</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="PayoneCPPayPalExpressConfig" type="Magento\Payment\Gateway\Config\Config">
+        <arguments>
+            <argument name="methodCode" xsi:type="const">Payone\CommercePlatform\Model\Payone::METHOD_PAYPAL_EXPRESS</argument>
+        </arguments>
+    </virtualType>
     <!-- Wero: only for the Wero countries (specificcountry in config.xml) -->
     <type name="Payone\CommercePlatform\Model\Method\Wero">
         <arguments>
@@ -369,6 +392,7 @@
             <argument name="handlers" xsi:type="array">
                 <item name="payment_ids" xsi:type="string">Payone\CommercePlatform\Gateway\Response\PaymentIdsHandler</item>
                 <item name="redirect_url" xsi:type="string">Payone\CommercePlatform\Gateway\Response\RedirectUrlHandler</item>
+                <item name="paypal_order_id" xsi:type="string">Payone\CommercePlatform\Gateway\Response\PayPalOrderIdHandler</item>
                 <item name="pending_state" xsi:type="string">Payone\CommercePlatform\Gateway\Response\PendingStateHandler</item>
                 <item name="checkout_input" xsi:type="string">Payone\CommercePlatform\Gateway\Response\CheckoutInputHandler</item>
             </argument>
@@ -500,6 +524,10 @@
                 <item name="get_jwt" xsi:type="string">PayoneCPGetJwtCommand</item>
                 <item name="get_checkout_details" xsi:type="string">PayoneCPGetCheckoutDetailsCommand</item>
                 <item name="delete_checkout" xsi:type="string">PayoneCPDeleteCheckoutCommand</item>
+                <item name="create_payment_intent" xsi:type="string">PayoneCPCreatePaymentIntentCommand</item>
+                <item name="get_payment_intent" xsi:type="string">PayoneCPGetPaymentIntentCommand</item>
+                <item name="patch_payment_intent" xsi:type="string">PayoneCPPatchPaymentIntentCommand</item>
+                <item name="complete_order" xsi:type="string">PayoneCPCompleteOrderCommand</item>
             </argument>
         </arguments>
     </virtualType>
@@ -547,6 +575,62 @@
         </arguments>
     </virtualType>
 
+    <!-- PayPal with the JavaScript SDK: completes the order after the popup (subject: ['order' => order]) -->
+    <virtualType name="PayoneCPCompleteOrderCommand" type="Payone\CommercePlatform\Gateway\Command\ResultCommand">
+        <arguments>
+            <argument name="requestBuilder" xsi:type="object">Payone\CommercePlatform\Gateway\Request\CompleteOrderBuilder</argument>
+            <argument name="transferFactory" xsi:type="object">PayoneCPCompleteOrderTransferFactory</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="PayoneCPCompleteOrderTransferFactory" type="Payone\CommercePlatform\Gateway\Http\TransferFactory">
+        <arguments>
+            <argument name="endpoint" xsi:type="string">/v1/{merchantId}/commerce-cases/{commerceCaseId}/checkouts/{checkoutId}/complete-order</argument>
+            <argument name="httpMethod" xsi:type="string">POST</argument>
+            <argument name="requestName" xsi:type="string">CompleteOrder</argument>
+        </arguments>
+    </virtualType>
+
+    <!-- PayPal Express: payment intent before the order exists (subject: ['quote' => quote, ...]) -->
+    <virtualType name="PayoneCPCreatePaymentIntentCommand" type="Payone\CommercePlatform\Gateway\Command\ResultCommand">
+        <arguments>
+            <argument name="requestBuilder" xsi:type="object">Payone\CommercePlatform\Gateway\Request\PaymentIntent\CreateBuilder</argument>
+            <argument name="transferFactory" xsi:type="object">PayoneCPCreatePaymentIntentTransferFactory</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="PayoneCPCreatePaymentIntentTransferFactory" type="Payone\CommercePlatform\Gateway\Http\TransferFactory">
+        <arguments>
+            <argument name="endpoint" xsi:type="string">/v1/{merchantId}/payment-intents</argument>
+            <argument name="httpMethod" xsi:type="string">POST</argument>
+            <argument name="requestName" xsi:type="string">CreatePaymentIntent</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="PayoneCPGetPaymentIntentCommand" type="Payone\CommercePlatform\Gateway\Command\ResultCommand">
+        <arguments>
+            <argument name="requestBuilder" xsi:type="object">Payone\CommercePlatform\Gateway\Request\PaymentIntent\GetBuilder</argument>
+            <argument name="transferFactory" xsi:type="object">PayoneCPGetPaymentIntentTransferFactory</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="PayoneCPGetPaymentIntentTransferFactory" type="Payone\CommercePlatform\Gateway\Http\TransferFactory">
+        <arguments>
+            <argument name="endpoint" xsi:type="string">/v1/{merchantId}/payment-intents/{paymentIntentId}</argument>
+            <argument name="httpMethod" xsi:type="string">GET</argument>
+            <argument name="requestName" xsi:type="string">GetPaymentIntent</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="PayoneCPPatchPaymentIntentCommand" type="Payone\CommercePlatform\Gateway\Command\ResultCommand">
+        <arguments>
+            <argument name="requestBuilder" xsi:type="object">Payone\CommercePlatform\Gateway\Request\PaymentIntent\PatchBuilder</argument>
+            <argument name="transferFactory" xsi:type="object">PayoneCPPatchPaymentIntentTransferFactory</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="PayoneCPPatchPaymentIntentTransferFactory" type="Payone\CommercePlatform\Gateway\Http\TransferFactory">
+        <arguments>
+            <argument name="endpoint" xsi:type="string">/v1/{merchantId}/payment-intents/{paymentIntentId}</argument>
+            <argument name="httpMethod" xsi:type="string">PATCH</argument>
+            <argument name="requestName" xsi:type="string">PatchPaymentIntent</argument>
+        </arguments>
+    </virtualType>
+
     <type name="Payone\CommercePlatform\Service\V1\ClickToPay">
         <arguments>
             <argument name="commandPool" xsi:type="object">PayoneCPServiceCommandPool</argument>
@@ -555,6 +639,17 @@
     <type name="Payone\CommercePlatform\Controller\Onepage\Returned">
         <arguments>
             <argument name="commandPool" xsi:type="object">PayoneCPServiceCommandPool</argument>
+        </arguments>
+    </type>
+    <type name="Payone\CommercePlatform\Model\PayPal\SdkCheckout">
+        <arguments>
+            <argument name="commandPool" xsi:type="object">PayoneCPServiceCommandPool</argument>
+        </arguments>
+    </type>
+    <type name="Payone\CommercePlatform\Model\Express\Checkout">
+        <arguments>
+            <argument name="commandPool" xsi:type="object">PayoneCPServiceCommandPool</argument>
+            <argument name="checkoutSession" xsi:type="object">Magento\Checkout\Model\Session\Proxy</argument>
         </arguments>
     </type>
     <type name="Payone\CommercePlatform\Model\PayInStore\OrderStatusUpdater">

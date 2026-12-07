@@ -33,6 +33,37 @@
             <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
             <config_path>payment/payone_cp_paypal/automatic_capture</config_path>
         </field>
+        <field id="sdk_active" translate="label,comment" type="select" sortOrder="22" showInDefault="1" showInWebsite="1" showInStore="1">
+            <label>Use PayPal buttons (JavaScript SDK)</label>
+            <comment>The checkout shows the PayPal buttons instead of "Place Order", PayPal opens in a popup. Needed to switch "Pay Later" on or off. Without client ID and merchant ID the customer is redirected to PayPal.</comment>
+            <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+            <config_path>payment/payone_cp_paypal/sdk_active</config_path>
+        </field>
+        <field id="sdk_client_id" translate="label,comment" type="text" sortOrder="23" showInDefault="1" showInWebsite="1" showInStore="1">
+            <label>PayPal client ID</label>
+            <comment>Client ID of PAYONE for the PayPal JavaScript SDK - different for test and live, you get it from PAYONE.</comment>
+            <config_path>payment/payone_cp_paypal/sdk_client_id</config_path>
+            <depends>
+                <field id="sdk_active">1</field>
+            </depends>
+        </field>
+        <field id="sdk_merchant_id" translate="label,comment" type="text" sortOrder="24" showInDefault="1" showInWebsite="1" showInStore="1">
+            <label>PayPal merchant ID</label>
+            <comment>Your PayPal merchant ID (account ID) matching the client ID - not the PAYONE merchant ID.</comment>
+            <config_path>payment/payone_cp_paypal/sdk_merchant_id</config_path>
+            <depends>
+                <field id="sdk_active">1</field>
+            </depends>
+        </field>
+        <field id="paylater_active" translate="label,comment" type="select" sortOrder="25" showInDefault="1" showInWebsite="1" showInStore="1">
+            <label>Offer "Pay Later"</label>
+            <comment>Shows the "Pay Later" button of PayPal if the customer is eligible.</comment>
+            <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+            <config_path>payment/payone_cp_paypal/paylater_active</config_path>
+            <depends>
+                <field id="sdk_active">1</field>
+            </depends>
+        </field>
         <field id="instructions" translate="label" type="textarea" sortOrder="30" showInDefault="1" showInWebsite="1" showInStore="1">
             <label>Instructions</label>
             <config_path>payment/payone_cp_paypal/instructions</config_path>

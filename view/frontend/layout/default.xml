@@ -1,0 +1,33 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * PAYONE Commerce Platform Magento 2 Connector
+ *
+ * Copyright (c) 2026 PAYONE GmbH
+ *
+ * This source file is subject to the MIT License that is bundled
+ * with this package in the file LICENSE.
+ *
+ * @category  Payone
+ * @package   Payone_CommercePlatform_Magento2_Plugin
+ * @author    FATCHIP GmbH <support@fatchip.de>
+ * @copyright 2026 PAYONE GmbH
+ * @license   https://opensource.org/licenses/MIT MIT License
+ * @link      https://www.payone.de
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <head>
+        <css src="Payone_CommercePlatform::css/express.css"/>
+    </head>
+    <body>
+        <!-- PayPal Express button in the minicart (only shown if enabled, hidden for an empty cart) -->
+        <referenceContainer name="minicart.addons">
+            <block class="Payone\CommercePlatform\Block\Express\Button" name="payone_cp.express.button.minicart">
+                <arguments>
+                    <argument name="location" xsi:type="string">minicart</argument>
+                </arguments>
+            </block>
+        </referenceContainer>
+    </body>
+</page>
